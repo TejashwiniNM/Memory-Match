@@ -1,30 +1,30 @@
 # Little Match
 
-Little Match is a cheerful, browser-based memory matching game. Flip cards two at a time, remember what you have seen, and uncover all eight pairs. It is designed as a quick, relaxed brain break that works on desktop and mobile.
+Little Match is a small, relaxed memory game for a spare minute. Turn over two cards at a time, remember the symbols, and find all eight pairs. The timer starts on your first turn; there is no deadline and no account to create.
 
 ## Play
 
-**Play the deployed game:** [memora-tau-jet.vercel.app](https://memora-tau-jet.vercel.app)
+**Live game:** [https://memora-tau-jet.vercel.app](https://memora-tau-jet.vercel.app)
 
-## How it works
+## How to play
 
-- Start by flipping any two cards.
-- Matching cards stay face up; cards that do not match turn back over after a short pause.
-- Find all eight pairs to finish the round.
-- The timer starts with your first flip, and the move counter advances each time you reveal a second card.
-- Use **Shuffle** to deal the cards in a new order, or **Restart** to reset the round.
-- A progress indicator tracks pairs found, and a confetti celebration marks a win.
+1. Select any face-down card to reveal its symbol.
+2. Select a second card. If the symbols match, the pair stays open. If they do not, both cards turn back over after a moment.
+3. Find all eight pairs. The game tracks your time, moves, and progress.
+4. Select **New game** whenever you want a freshly shuffled board.
 
-The game is playable with a keyboard, adapts to smaller screens, and respects reduced-motion preferences.
+Cards are real buttons with clear accessible names, so the game works with a keyboard as well as a mouse or touch screen. Motion is reduced for visitors who request that in their device settings.
 
-## Tech stack
+## Technologies
 
-- [Next.js 16](https://nextjs.org/) — App Router and development server
-- [React 19](https://react.dev/) — interactive game interface
-- [TypeScript](https://www.typescriptlang.org/) — application types
-- [Tailwind CSS 4](https://tailwindcss.com/) — styling foundation
-- [Lucide React](https://lucide.dev/) — interface icons
-- [Vercel Web Analytics](https://vercel.com/docs/analytics) — production visitor analytics
+- **HTML** provides the page structure.
+- **CSS** handles layout, card flips, colors, and responsive styling.
+- **JavaScript** handles the deck, timer, and matching rules.
+- **React 19** renders the interface and manages game state.
+- **Vite** is only the local development server and static build tool.
+- **Vercel Web Analytics** measures production visits, as previously requested.
+
+The app uses plain CSS; it does not use Next.js, TypeScript, Tailwind CSS, or a UI component library.
 
 ## Run locally
 
@@ -35,16 +35,16 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to play locally.
+Open [http://localhost:5173](http://localhost:5173).
 
-## Available scripts
+## Scripts
 
-| Command | Description |
+| Command | Purpose |
 | --- | --- |
-| `pnpm dev` | Start the local development server. |
-| `pnpm build` | Create a production build. |
-| `pnpm start` | Serve the production build. |
+| `pnpm dev` | Start the local Vite server. |
+| `pnpm build` | Build static files into `dist/`. |
+| `pnpm preview` | Preview the production build locally. |
 
 ## Deployment
 
-The live production deployment is hosted on Vercel: [https://memora-tau-jet.vercel.app](https://memora-tau-jet.vercel.app).
+The production game is hosted on Vercel: [https://memora-tau-jet.vercel.app](https://memora-tau-jet.vercel.app).
