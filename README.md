@@ -9,7 +9,7 @@ A calm, responsive matching game: turn over two cards, remember the symbols, and
 [![Play Little Match](https://img.shields.io/badge/Play_live-Little_Match-315142?style=for-the-badge)](https://memora-tau-jet.vercel.app)
 ![React 19](https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white)
 ![Vite 7](https://img.shields.io/badge/Vite-7-646CFF?style=flat-square&logo=vite&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-F7DF1E?style=flat-square&logo=javascript&logoColor=20232A)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
 
 </div>
 
@@ -46,13 +46,13 @@ Each two-card attempt counts as one move. The symbols are identified by accessib
 | Layer | Implementation |
 | --- | --- |
 | Markup | Semantic HTML5 in the Vite entry document and React interface |
-| UI | React 19 with JSX |
-| Game logic | JavaScript ES modules |
+| UI | React 19 with TypeScript and TSX |
+| Game logic | Typed TypeScript modules |
 | Styling | Plain CSS, including responsive layouts and card-flip animations |
-| Development and build | Vite 7 |
+| Development and build | Vite 7 with strict TypeScript checking |
 | Traffic measurement | Vercel Web Analytics |
 
-This project uses plain CSS and JavaScript; it does **not** use Next.js, TypeScript, Tailwind CSS, or a component library.
+This project uses TypeScript for the React interface and game logic, with plain CSS for styling. It does **not** use Next.js, Tailwind CSS, or a component library.
 
 ## Project structure
 
@@ -62,23 +62,24 @@ This project uses plain CSS and JavaScript; it does **not** use Next.js, TypeScr
 │   └── favicon.svg
 ├── src/
 │   ├── components/
-│   │   └── MemoryCard.jsx
-│   ├── App.jsx
-│   ├── game.js
-│   ├── main.jsx
+│   │   └── MemoryCard.tsx
+│   ├── App.tsx
+│   ├── game.ts
+│   ├── main.tsx
 │   └── styles.css
 ├── .gitignore
 ├── index.html
 ├── package.json
 ├── pnpm-lock.yaml
 ├── pnpm-workspace.yaml
-└── README.md
+├── README.md
+└── tsconfig.json
 ```
 
-- `src/App.jsx` owns the round state, timer, progress, and game feedback.
-- `src/components/MemoryCard.jsx` renders an individual accessible card.
-- `src/game.js` builds and shuffles the deck and formats elapsed time.
-- `src/main.jsx` mounts the React app and Vercel Analytics.
+- `src/App.tsx` owns the typed round state, timer, progress, and game feedback.
+- `src/components/MemoryCard.tsx` renders an individual accessible card with typed props.
+- `src/game.ts` defines card and symbol types, shuffles the deck, and formats elapsed time.
+- `src/main.tsx` mounts the React app and Vercel Analytics.
 - `src/styles.css` contains the visual system, responsive rules, and reduced-motion styles.
 - `index.html` provides the page metadata, font, favicon, and Vite entry point.
 
@@ -91,6 +92,7 @@ git clone --branch v0/memory-match-react-js https://github.com/TejashwiniNM/Memo
 cd Memory-Match
 corepack enable
 pnpm install
+pnpm typecheck
 pnpm dev
 ```
 
@@ -101,7 +103,8 @@ Open [http://localhost:5173](http://localhost:5173) in your browser. Keep the de
 | Command | Description |
 | --- | --- |
 | `pnpm dev` | Start the Vite development server. |
-| `pnpm build` | Create the optimized static site in `dist/`. |
+| `pnpm typecheck` | Run strict TypeScript checks without emitting files. |
+| `pnpm build` | Type-check, then create the optimized static site in `dist/`. |
 | `pnpm preview` | Serve the production build locally for a final check. |
 
 ## Production

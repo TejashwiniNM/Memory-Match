@@ -1,6 +1,14 @@
-import React from 'react'
+import type { MemoryCardData } from '../game'
 
-export default function MemoryCard({ card, position, isMatched, isRevealed, onReveal }) {
+type MemoryCardProps = {
+  card: MemoryCardData
+  position: number
+  isMatched: boolean
+  isRevealed: boolean
+  onReveal: () => void
+}
+
+export default function MemoryCard({ card, position, isMatched, isRevealed, onReveal }: MemoryCardProps) {
   const label = isMatched
     ? `Matched ${card.symbol.name}, card ${position}`
     : isRevealed

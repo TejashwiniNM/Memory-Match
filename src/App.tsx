@@ -1,18 +1,19 @@
-import React, { useEffect, useRef, useState } from 'react'
-import MemoryCard from './components/MemoryCard.jsx'
-import { CARD_COUNT, createDeck, formatTime } from './game.js'
+import { useEffect, useRef, useState } from 'react'
+import MemoryCard from './components/MemoryCard'
+import { CARD_COUNT, createDeck, formatTime } from './game'
+import type { MemoryCardData } from './game'
 
 export default function App() {
   const [cards, setCards] = useState(createDeck)
-  const [openIds, setOpenIds] = useState([])
-  const [matchedIds, setMatchedIds] = useState([])
+  const [openIds, setOpenIds] = useState<string[]>([])
+  const [matchedIds, setMatchedIds] = useState<string[]>([])
   const [moves, setMoves] = useState(0)
   const [seconds, setSeconds] = useState(0)
   const [hasStarted, setHasStarted] = useState(false)
   const [isLocked, setIsLocked] = useState(false)
   const [hasWon, setHasWon] = useState(false)
   const [roundMessage, setRoundMessage] = useState('Choose any two cards to begin.')
-  const mismatchTimer = useRef(null)
+  const mismatchTimer = useRef<number | null>(null)
 
   useEffect(() => {
     if (!hasStarted || hasWon) return undefined
@@ -30,7 +31,7 @@ export default function App() {
     }
   }, [])
 
-  function startNewGame() {
+  function startNewGame(): void {
     if (mismatchTimer.current !== null) {
       window.clearTimeout(mismatchTimer.current)
       mismatchTimer.current = null
@@ -47,7 +48,7 @@ export default function App() {
     setRoundMessage('A new board. Take your time.')
   }
 
-  function revealCard(card) {
+  function revealCard(card: MemoryCardData): void {
     if (isLocked || hasWon || openIds.includes(card.id) || matchedIds.includes(card.id)) return
 
     if (!hasStarted) setHasStarted(true)
@@ -139,7 +140,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="progress-track" role="progressbar" aria-label="Pairs found" aria-valuemin="0" aria-valuemax={CARD_COUNT / 2} aria-valuenow={pairsFound}>
+          <div className="progress-track" role="progressbar" aria-label="Pairs found" aria-valuemin={0} aria-valuemax={CARD_COUNT / 2} aria-valuenow={pairsFound}>
             <span className="progress-fill" style={{ width: `${progress}%` }} />
           </div>
 
