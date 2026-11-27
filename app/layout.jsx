@@ -1,8 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
-import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
-export const metadata: Metadata = {
+export const metadata = {
   title: 'Little Match — A Tiny Memory Game',
   description: 'Take a tiny brain break with Little Match. Flip the cards, find the pairs, and enjoy a moment of play.',
   generator: 'v0.app',
@@ -25,16 +24,12 @@ export const metadata: Metadata = {
   },
 }
 
-export const viewport: Viewport = {
+export const viewport = {
   colorScheme: 'light',
   themeColor: '#f8f7f3',
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className="antialiased">

@@ -21,8 +21,9 @@ The game is playable with a keyboard, adapts to smaller screens, and respects re
 
 - [Next.js 16](https://nextjs.org/) — App Router and development server
 - [React 19](https://react.dev/) — interactive game interface
-- [TypeScript](https://www.typescriptlang.org/) — application types
-- [Tailwind CSS 4](https://tailwindcss.com/) — styling foundation
+- JavaScript (ES2022 + JSX) — application logic and React UI
+- CSS with Tailwind CSS 4 — styling and responsive layout
+- HTML semantics — rendered from the React JSX components
 - [Lucide React](https://lucide.dev/) — interface icons
 - [Vercel Web Analytics](https://vercel.com/docs/analytics) — production visitor analytics
 

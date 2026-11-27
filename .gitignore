@@ -22,6 +22,6 @@ yarn-error.log*
 # vercel
 .vercel
 
-# typescript
+# generated Next.js metadata
 *.tsbuildinfo
 next-env.d.ts

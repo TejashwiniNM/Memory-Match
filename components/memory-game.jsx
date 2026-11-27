@@ -1,20 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Apple, Cherry, Citrus, Clock3, Flower2, Grape, Heart, RotateCcw, Shuffle, Sparkles, Sprout, Star, Sun, Trophy, type LucideIcon } from 'lucide-react'
+import { Apple, Cherry, Citrus, Clock3, Flower2, Grape, Heart, RotateCcw, Shuffle, Sparkles, Sprout, Star, Sun, Trophy } from 'lucide-react'
 
-type MemorySymbol = {
-  name: string
-  Icon: LucideIcon
-  color: string
-}
-
-type Card = {
-  id: string
-  symbol: MemorySymbol
-}
-
-const SYMBOLS: MemorySymbol[] = [
+const SYMBOLS = [
   { name: 'Citrus', Icon: Citrus, color: '#e9a04e' },
   { name: 'Berry', Icon: Grape, color: '#9874a9' },
   { name: 'Daisy', Icon: Flower2, color: '#d68880' },
@@ -26,7 +15,7 @@ const SYMBOLS: MemorySymbol[] = [
 ]
 const INITIAL_ORDER = [3, 0, 6, 2, 5, 1, 7, 4, 1, 5, 2, 7, 0, 6, 4, 3]
 
-function createDeck(shuffle = false): Card[] {
+function createDeck(shuffle = false) {
   const deck = SYMBOLS.flatMap((symbol, index) => [
     { id: `${index}-a`, symbol },
     { id: `${index}-b`, symbol },
@@ -47,7 +36,7 @@ function createDeck(shuffle = false): Card[] {
   return deck
 }
 
-function formatTime(seconds: number) {
+function formatTime(seconds) {
   const minutes = Math.floor(seconds / 60)
   const remainingSeconds = seconds % 60
   return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`
@@ -74,9 +63,9 @@ function Confetti() {
 }
 
 export function MemoryGame() {
-  const [cards, setCards] = useState<Card[]>(() => createDeck())
-  const [openCards, setOpenCards] = useState<string[]>([])
-  const [matchedCards, setMatchedCards] = useState<string[]>([])
+  const [cards, setCards] = useState(() => createDeck())
+  const [openCards, setOpenCards] = useState([])
+  const [matchedCards, setMatchedCards] = useState([])
   const [moves, setMoves] = useState(0)
   const [seconds, setSeconds] = useState(0)
   const [hasStarted, setHasStarted] = useState(false)
@@ -101,7 +90,7 @@ export function MemoryGame() {
     setHasWon(false)
   }
 
-  const flipCard = (card: Card) => {
+  const flipCard = (card) => {
     if (isLocked || hasWon || openCards.includes(card.id) || matchedCards.includes(card.id)) return
 
     if (!hasStarted) setHasStarted(true)
