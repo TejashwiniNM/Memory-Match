@@ -1,20 +1,6 @@
 export const CARD_COUNT = 16
 
-export type SymbolKey = 'flower' | 'sun' | 'heart' | 'moon' | 'leaf' | 'star' | 'clover' | 'diamond'
-export type SymbolTone = 'coral' | 'gold' | 'rose' | 'blue' | 'green'
-
-export type CardSymbol = {
-  key: SymbolKey
-  name: string
-  tone: SymbolTone
-}
-
-export type MemoryCardData = {
-  id: string
-  symbol: CardSymbol
-}
-
-const SYMBOLS: CardSymbol[] = [
+const SYMBOLS = [
   { key: 'flower', name: 'Flower', tone: 'coral' },
   { key: 'sun', name: 'Sun', tone: 'gold' },
   { key: 'heart', name: 'Heart', tone: 'rose' },
@@ -25,7 +11,7 @@ const SYMBOLS: CardSymbol[] = [
   { key: 'diamond', name: 'Diamond', tone: 'blue' },
 ]
 
-export function createDeck(): MemoryCardData[] {
+export function createDeck() {
   const deck = SYMBOLS.flatMap((symbol) => [0, 1].map((copy) => ({
     id: `${symbol.key}-${copy}`,
     symbol,
@@ -39,7 +25,7 @@ export function createDeck(): MemoryCardData[] {
   return deck
 }
 
-export function formatTime(totalSeconds: number): string {
+export function formatTime(totalSeconds) {
   const minutes = Math.floor(totalSeconds / 60)
   const seconds = totalSeconds % 60
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`

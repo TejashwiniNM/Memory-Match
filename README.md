@@ -9,7 +9,7 @@ A calm, responsive matching game: turn over two cards, remember the symbols, and
 [![Play Little Match](https://img.shields.io/badge/Play_live-Little_Match-315142?style=for-the-badge)](https://memora-tau-jet.vercel.app)
 ![React 19](https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white)
 ![Vite 7](https://img.shields.io/badge/Vite-7-646CFF?style=flat-square&logo=vite&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
 
 </div>
 
@@ -31,6 +31,8 @@ The game runs in the browser. Round state is kept in React while you play; it is
 - **Accessible controls:** cards are native buttons with descriptive names, visible keyboard focus, and live game messages.
 - **Reduced-motion support:** animations respect the device’s reduced-motion preference.
 - **No account required:** open the game and play immediately.
+- **Automated logic checks:** verify deck pair integrity and elapsed-time formatting with Node.js tests.
+- **Search and sharing metadata:** descriptive page metadata, canonical URL, social preview, robots rules, and a sitemap.
 
 ## How to play
 
@@ -45,43 +47,50 @@ Each two-card attempt counts as one move. The symbols are identified by accessib
 
 | Layer | Implementation |
 | --- | --- |
-| Markup | Semantic HTML5 in the Vite entry document and React interface |
-| UI | React 19 with TypeScript and TSX |
-| Game logic | Typed TypeScript modules |
-| Styling | Plain CSS, including responsive layouts and card-flip animations |
-| Development and build | Vite 7 with strict TypeScript checking |
+| Markup | Semantic HTML5 and JSX |
+| UI | React 19 with JavaScript and JSX |
+| Game logic | JavaScript ES modules |
+| Styling | Plain CSS with responsive layouts and card-flip animations |
+| Development and build | Vite 7 |
+| Tests | Node.js built-in test runner |
 | Traffic measurement | Vercel Web Analytics |
 
-This project uses TypeScript for the React interface and game logic, with plain CSS for styling. It does **not** use Next.js, Tailwind CSS, or a component library.
+The app is written in JavaScript: React components use `.jsx`, game logic uses `.js`, and styling is plain CSS. It does **not** use Next.js, Tailwind CSS, or a component library.
 
 ## Project structure
 
 ```text
 .
 ├── public/
-│   └── favicon.svg
+│   ├── favicon.svg
+│   ├── og-little-match.png
+│   ├── robots.txt
+│   └── sitemap.xml
 ├── src/
 │   ├── components/
-│   │   └── MemoryCard.tsx
-│   ├── App.tsx
-│   ├── game.ts
-│   ├── main.tsx
+│   │   └── MemoryCard.jsx
+│   ├── App.jsx
+│   ├── game.js
+│   ├── game.test.js
+│   ├── main.jsx
 │   └── styles.css
 ├── .gitignore
 ├── index.html
 ├── package.json
 ├── pnpm-lock.yaml
 ├── pnpm-workspace.yaml
-├── README.md
-└── tsconfig.json
+└── README.md
 ```
 
-- `src/App.tsx` owns the typed round state, timer, progress, and game feedback.
-- `src/components/MemoryCard.tsx` renders an individual accessible card with typed props.
-- `src/game.ts` defines card and symbol types, shuffles the deck, and formats elapsed time.
-- `src/main.tsx` mounts the React app and Vercel Analytics.
+- `src/App.jsx` owns round state, the timer, progress, and game feedback.
+- `src/components/MemoryCard.jsx` renders an individual accessible card.
+- `src/game.js` creates and shuffles the deck and formats elapsed time.
+- `src/game.test.js` checks deck integrity and time formatting.
+- `src/main.jsx` mounts React and Vercel Analytics.
 - `src/styles.css` contains the visual system, responsive rules, and reduced-motion styles.
-- `index.html` provides the page metadata, font, favicon, and Vite entry point.
+- `index.html` provides search/social metadata, font loading, and the Vite entry point.
+- `public/og-little-match.png` supplies the social-sharing preview image.
+- `public/robots.txt` and `public/sitemap.xml` make the single-page site discoverable to crawlers.
 
 ## Run locally
 
@@ -92,7 +101,8 @@ git clone --branch v0/memory-match-react-js https://github.com/TejashwiniNM/Memo
 cd Memory-Match
 corepack enable
 pnpm install
-pnpm typecheck
+pnpm test
+pnpm build
 pnpm dev
 ```
 
@@ -103,12 +113,12 @@ Open [http://localhost:5173](http://localhost:5173) in your browser. Keep the de
 | Command | Description |
 | --- | --- |
 | `pnpm dev` | Start the Vite development server. |
-| `pnpm typecheck` | Run strict TypeScript checks without emitting files. |
-| `pnpm build` | Type-check, then create the optimized static site in `dist/`. |
+| `pnpm test` | Run the game-logic tests with Node.js. |
+| `pnpm build` | Run tests, then create the optimized static site in `dist/`. |
 | `pnpm preview` | Serve the production build locally for a final check. |
 
 ## Production
 
 **Play Little Match:** [https://memora-tau-jet.vercel.app](https://memora-tau-jet.vercel.app)
 
-The production site is hosted on Vercel. The project builds with `pnpm build` and publishes the generated `dist/` directory. The link above was checked against the current production deployment.
+The production site is hosted on Vercel. `pnpm build` runs the automated tests and publishes the generated `dist/` directory. The page includes a canonical URL, social metadata, crawler rules, and a single-page sitemap.

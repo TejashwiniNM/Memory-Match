@@ -6,8 +6,8 @@
   "packageManager": "pnpm@12.3.4",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "typecheck": "tsc --noEmit",
-    "build": "pnpm typecheck && vite build",
+    "test": "node --test",
+    "build": "pnpm test && vite build",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
@@ -16,9 +16,6 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "typescript": "^7.0.2",
     "vite": "^7.1.3"
   }
 }
