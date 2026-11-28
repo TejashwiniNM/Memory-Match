@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { CARD_COUNT, createDeck, createGameState, formatTime, gameReducer } from './game.js'
+import { CARD_COUNT, DIFFICULTIES, createDeck, createGameState, formatTime, gameReducer } from './game.js'
 
 const symbols = Array.from({ length: CARD_COUNT / 2 }, (_, index) => ({
   key: `symbol-${index}`,
@@ -33,6 +33,23 @@ test('createDeck returns eight complete pairs with unique card IDs', () => {
   for (const pair of cardsBySymbol.values()) {
     assert.equal(pair.length, 2)
     assert.equal(pair[0].symbol.name, pair[1].symbol.name)
+  }
+})
+
+test('difficulty levels create the right deck sizes and reset the game state', () => {
+  for (const difficulty of DIFFICULTIES) {
+    const deck = createDeck(difficulty.pairCount)
+    const next = gameReducer(createGameState(), {
+      type: 'set-difficulty',
+      difficulty: difficulty.id,
+      cards: deck,
+    })
+
+    assert.equal(deck.length, difficulty.pairCount * 2)
+    assert.equal(next.difficulty, difficulty.id)
+    assert.equal(next.cards.length, difficulty.pairCount * 2)
+    assert.equal(next.moves, 0)
+    assert.equal(next.hasStarted, false)
   }
 })
 
@@ -126,7 +143,7 @@ test('the timer advances only during an active round and stops after a win', () 
   assert.equal(state.hasWon, true)
   assert.equal(state.matchedIds.length, CARD_COUNT)
   assert.equal(state.moves, CARD_COUNT / 2)
-  assert.match(state.roundMessage, /All eight pairs in 8 moves/)
+  assert.match(state.roundMessage, /All 8 pairs in 8 moves/)
   assert.equal(gameReducer(state, { type: 'tick' }), state)
   assert.equal(reveal(state, 'symbol-0-a'), state)
 })

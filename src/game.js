@@ -1,5 +1,3 @@
-export const CARD_COUNT = 16
-
 const SYMBOLS = [
   { key: 'flower', name: 'Flower', tone: 'coral' },
   { key: 'sun', name: 'Sun', tone: 'gold' },
@@ -9,10 +7,26 @@ const SYMBOLS = [
   { key: 'star', name: 'Star', tone: 'gold' },
   { key: 'clover', name: 'Clover', tone: 'green' },
   { key: 'diamond', name: 'Diamond', tone: 'blue' },
+  { key: 'cloud', name: 'Cloud', tone: 'blue' },
+  { key: 'mushroom', name: 'Mushroom', tone: 'coral' },
+  { key: 'acorn', name: 'Acorn', tone: 'gold' },
+  { key: 'shell', name: 'Shell', tone: 'rose' },
 ]
 
-export function createDeck() {
-  const deck = SYMBOLS.flatMap((symbol) => [0, 1].map((copy) => ({
+export const DIFFICULTIES = [
+  { id: 'gentle', label: 'Gentle', pairCount: 4 },
+  { id: 'classic', label: 'Classic', pairCount: 8 },
+  { id: 'challenge', label: 'Challenge', pairCount: 12 },
+]
+
+export const DEFAULT_DIFFICULTY = 'classic'
+export const CARD_COUNT = DIFFICULTIES.find(({ id }) => id === DEFAULT_DIFFICULTY).pairCount * 2
+
+export function createDeck(pairCount = CARD_COUNT / 2) {
+  const safePairCount = Number.isInteger(pairCount)
+    ? Math.min(Math.max(pairCount, 1), SYMBOLS.length)
+    : CARD_COUNT / 2
+  const deck = SYMBOLS.slice(0, safePairCount).flatMap((symbol) => [0, 1].map((copy) => ({
     id: `${symbol.key}-${copy}`,
     symbol,
   })))
@@ -32,9 +46,14 @@ export function formatTime(totalSeconds) {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
 }
 
-export function createGameState(cards = createDeck(), roundMessage = 'Choose any two cards to begin.') {
+export function createGameState(
+  cards = createDeck(),
+  roundMessage = 'Choose any two cards to begin.',
+  difficulty = DEFAULT_DIFFICULTY,
+) {
   return {
     cards,
+    difficulty,
     openIds: [],
     matchedIds: [],
     moves: 0,
@@ -48,8 +67,17 @@ export function createGameState(cards = createDeck(), roundMessage = 'Choose any
 
 export function gameReducer(state, action) {
   switch (action.type) {
-    case 'new-game':
-      return createGameState(action.cards, 'A new board. Take your time.')
+    case 'new-game': {
+      const difficulty = action.difficulty ?? state.difficulty
+      if (!hasExpectedCardCount(action.cards, difficulty)) return state
+      return createGameState(action.cards, 'A new board. Take your time.', difficulty)
+    }
+    case 'set-difficulty': {
+      if (action.difficulty === state.difficulty || !hasExpectedCardCount(action.cards, action.difficulty)) {
+        return state
+      }
+      return createGameState(action.cards, 'A new board. Take your time.', action.difficulty)
+    }
     case 'tick':
       return state.hasStarted && !state.hasWon
         ? { ...state, seconds: state.seconds + 1 }
@@ -63,6 +91,11 @@ export function gameReducer(state, action) {
     default:
       return state
   }
+}
+
+function hasExpectedCardCount(cards, difficulty) {
+  const level = DIFFICULTIES.find((item) => item.id === difficulty)
+  return Boolean(level && Array.isArray(cards) && cards.length === level.pairCount * 2)
 }
 
 function revealCard(state, cardId) {
@@ -104,7 +137,7 @@ function revealCard(state, cardId) {
       openIds: [],
       hasWon,
       roundMessage: hasWon
-        ? `All eight pairs in ${moves} ${moves === 1 ? 'move' : 'moves'} — lovely work.`
+        ? `All ${matchedIds.length / 2} pairs in ${moves} ${moves === 1 ? 'move' : 'moves'} — lovely work.`
         : `${card.symbol.name} pair found. Nice one.`,
     }
   }
