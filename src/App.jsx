@@ -1,97 +1,63 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useReducer, useState } from 'react'
 import MemoryCard from './components/MemoryCard.jsx'
-import { CARD_COUNT, createDeck, formatTime } from './game.js'
+import { DIFFICULTIES, createDeck, createGameState, formatTime, gameReducer } from './game.js'
+import { readPersonalBests, savePersonalBests, updatePersonalBest } from './personal-bests.js'
 
 export default function App() {
-  const [cards, setCards] = useState(createDeck)
-  const [openIds, setOpenIds] = useState([])
-  const [matchedIds, setMatchedIds] = useState([])
-  const [moves, setMoves] = useState(0)
-  const [seconds, setSeconds] = useState(0)
-  const [hasStarted, setHasStarted] = useState(false)
-  const [isLocked, setIsLocked] = useState(false)
-  const [hasWon, setHasWon] = useState(false)
-  const [roundMessage, setRoundMessage] = useState('Choose any two cards to begin.')
-  const mismatchTimer = useRef(null)
+  const [game, dispatch] = useReducer(gameReducer, undefined, createGameState)
+  const [personalBests, setPersonalBests] = useState(readPersonalBests)
+  const pairCount = game.cards.length / 2
+  const pairsFound = game.matchedIds.length / 2
+  const progress = (pairsFound / pairCount) * 100
 
   useEffect(() => {
-    if (!hasStarted || hasWon) return undefined
+    if (!game.hasStarted || game.hasWon) return undefined
 
     const timer = window.setInterval(() => {
-      setSeconds((elapsed) => elapsed + 1)
+      dispatch({ type: 'tick' })
     }, 1000)
 
     return () => window.clearInterval(timer)
-  }, [hasStarted, hasWon])
+  }, [game.hasStarted, game.hasWon])
 
-  useEffect(() => () => {
-    if (mismatchTimer.current !== null) {
-      window.clearTimeout(mismatchTimer.current)
+  useEffect(() => {
+    if (!game.isLocked) return undefined
+
+    const timer = window.setTimeout(() => {
+      dispatch({ type: 'mismatch-expired' })
+    }, 780)
+
+    return () => window.clearTimeout(timer)
+  }, [game.isLocked])
+
+  useEffect(() => {
+    if (!game.hasWon) return
+
+    const nextBests = updatePersonalBest(personalBests, game.difficulty, {
+      moves: game.moves,
+      seconds: game.seconds,
+    })
+
+    if (nextBests !== personalBests) {
+      setPersonalBests(nextBests)
+      savePersonalBests(nextBests)
     }
-  }, [])
+  }, [game.difficulty, game.hasWon, game.moves, game.seconds, personalBests])
 
   function startNewGame() {
-    if (mismatchTimer.current !== null) {
-      window.clearTimeout(mismatchTimer.current)
-      mismatchTimer.current = null
-    }
+    const difficulty = DIFFICULTIES.find(({ id }) => id === game.difficulty) ?? DIFFICULTIES[1]
+    dispatch({ type: 'new-game', difficulty: difficulty.id, cards: createDeck(difficulty.pairCount) })
+  }
 
-    setCards(createDeck())
-    setOpenIds([])
-    setMatchedIds([])
-    setMoves(0)
-    setSeconds(0)
-    setHasStarted(false)
-    setIsLocked(false)
-    setHasWon(false)
-    setRoundMessage('A new board. Take your time.')
+  function selectDifficulty(difficultyId) {
+    const difficulty = DIFFICULTIES.find((level) => level.id === difficultyId)
+    if (!difficulty || difficulty.id === game.difficulty) return
+    dispatch({ type: 'set-difficulty', difficulty: difficulty.id, cards: createDeck(difficulty.pairCount) })
   }
 
   function revealCard(card) {
-    if (isLocked || hasWon || openIds.includes(card.id) || matchedIds.includes(card.id)) return
-
-    if (!hasStarted) setHasStarted(true)
-
-    if (openIds.length === 0) {
-      setOpenIds([card.id])
-      setRoundMessage('Now find its match.')
-      return
-    }
-
-    const firstId = openIds[0]
-    const firstCard = cards.find((candidate) => candidate.id === firstId)
-    const nextMatchedIds = [...matchedIds, firstId, card.id]
-    const nextMoves = moves + 1
-
-    setMoves(nextMoves)
-    setOpenIds([firstId, card.id])
-
-    if (firstCard?.symbol.key === card.symbol.key) {
-      setMatchedIds(nextMatchedIds)
-      setOpenIds([])
-
-      if (nextMatchedIds.length === CARD_COUNT) {
-        setHasWon(true)
-        setRoundMessage(`All eight pairs in ${nextMoves} ${nextMoves === 1 ? 'move' : 'moves'} — lovely work.`)
-      } else {
-        setRoundMessage(`${card.symbol.name} pair found. Nice one.`)
-      }
-
-      return
-    }
-
-    setIsLocked(true)
-    setRoundMessage('Not a pair this time. Have another look.')
-    mismatchTimer.current = window.setTimeout(() => {
-      setOpenIds([])
-      setIsLocked(false)
-      setRoundMessage('Choose any two cards to continue.')
-      mismatchTimer.current = null
-    }, 780)
+    dispatch({ type: 'reveal', cardId: card.id })
   }
-
-  const pairsFound = matchedIds.length / 2
-  const progress = (pairsFound / (CARD_COUNT / 2)) * 100
 
   return (
     <div className="page-shell">
@@ -109,45 +75,88 @@ export default function App() {
             <div className="intro-copy">
               <p className="eyebrow"><span className="eyebrow-line" aria-hidden="true" /> THE LITTLE MEMORY GAME</p>
               <h1 id="page-title">A little play.<br /><span>At your own pace.</span></h1>
-              <p className="intro-description">Turn over two cards at a time. Remember what you have seen, and let the pairs come to you.</p>
+              <p className="intro-description">Choose a level, then find the pairs at your own pace. Your best scores stay on this device.</p>
             </div>
-            <p className="intro-aside"><span className="aside-number">01</span><span>one board<br />eight pairs<br />no rush</span></p>
+            <p className="intro-aside"><span className="aside-number">03</span><span>gentle to<br />challenging<br />no rush</span></p>
           </section>
 
           <section className="game-panel" id="game" aria-labelledby="board-title">
             <div className="game-heading">
               <div>
                 <p className="panel-kicker">YOUR BOARD</p>
-                <h2 id="board-title">Find all eight pairs</h2>
+                <h2 id="board-title">Find all {pairCount} pairs</h2>
               </div>
               <button className="new-game-button" type="button" onClick={startNewGame}>
                 <span>New game</span>
               </button>
             </div>
 
+            <div className="difficulty-picker" role="group" aria-label="Choose difficulty">
+              {DIFFICULTIES.map((difficulty) => (
+                <button
+                  key={difficulty.id}
+                  className={`difficulty-option${game.difficulty === difficulty.id ? ' is-selected' : ''}`}
+                  type="button"
+                  aria-label={`${difficulty.label}, ${difficulty.pairCount} pairs`}
+                  aria-pressed={game.difficulty === difficulty.id}
+                  onClick={() => selectDifficulty(difficulty.id)}
+                >
+                  <span className="difficulty-name">{difficulty.label}</span>
+                  <span className="difficulty-pairs">{difficulty.pairCount} pairs</span>
+                </button>
+              ))}
+            </div>
+
+            <h3 className="scoreboard-heading">Personal bests <span>on this device</span></h3>
+            <ol className="personal-best-board" aria-label="Personal bests by difficulty">
+              {DIFFICULTIES.map((difficulty) => {
+                const score = personalBests[difficulty.id]
+                return (
+                  <li
+                    key={difficulty.id}
+                    className={`personal-best-row${game.difficulty === difficulty.id ? ' is-current' : ''}`}
+                    aria-current={game.difficulty === difficulty.id ? 'true' : undefined}
+                  >
+                    <span className="best-level">{difficulty.label}<span>{difficulty.pairCount} pairs</span></span>
+                    <span className="best-score">
+                      {score ? `${String(score.moves).padStart(2, '0')} moves · ${formatTime(score.seconds)}` : 'Not set'}
+                    </span>
+                  </li>
+                )
+              })}
+            </ol>
+
             <div className="game-stats" role="group" aria-label="Game statistics">
               <div className="stat-item">
                 <span className="stat-label">PAIRS</span>
-                <span className="stat-value">{String(pairsFound).padStart(2, '0')}<span className="stat-total"> / 08</span></span>
+                <span className="stat-value">{String(pairsFound).padStart(2, '0')}<span className="stat-total"> / {String(pairCount).padStart(2, '0')}</span></span>
               </div>
               <div className="stat-item">
                 <span className="stat-label">MOVES</span>
-                <span className="stat-value">{String(moves).padStart(2, '0')}</span>
+                <span className="stat-value">{String(game.moves).padStart(2, '0')}</span>
               </div>
               <div className="stat-item stat-item-time">
                 <span className="stat-label">TIME</span>
-                <time className="stat-value" dateTime={`PT${seconds}S`} aria-label={`${formatTime(seconds)} elapsed`}>{formatTime(seconds)}</time>
+                <time className="stat-value" dateTime={`PT${game.seconds}S`} aria-label={`${formatTime(game.seconds)} elapsed`}>{formatTime(game.seconds)}</time>
               </div>
             </div>
 
-            <div className="progress-track" role="progressbar" aria-label="Pairs found" aria-valuemin={0} aria-valuemax={CARD_COUNT / 2} aria-valuenow={pairsFound} aria-valuetext={`${pairsFound} of ${CARD_COUNT / 2} pairs found`}>
+            <div
+              className="progress-track"
+              role="progressbar"
+              aria-label="Pairs found"
+              aria-valuemin={0}
+              aria-valuemax={pairCount}
+              aria-valuenow={pairsFound}
+              aria-valuetext={`${pairsFound} of ${pairCount} pairs found`}
+            >
               <span className="progress-fill" style={{ width: `${progress}%` }} />
             </div>
 
             <div className="card-board" role="group" aria-label="Memory cards. Select a face-down card to reveal its symbol.">
-              {cards.map((card, index) => {
-                const isMatched = matchedIds.includes(card.id)
-                const isRevealed = isMatched || openIds.includes(card.id)
+              {game.cards.map((card, index) => {
+                const isMatched = game.matchedIds.includes(card.id)
+                const isRevealed = isMatched || game.openIds.includes(card.id)
 
                 return (
                   <MemoryCard
@@ -155,6 +164,7 @@ export default function App() {
                     card={card}
                     position={index + 1}
                     isMatched={isMatched}
+                    isLocked={game.isLocked}
                     isRevealed={isRevealed}
                     onReveal={() => revealCard(card)}
                   />
@@ -162,7 +172,7 @@ export default function App() {
               })}
             </div>
 
-            <p className={`round-message${hasWon ? ' round-message-won' : ''}`} role="status" aria-live="polite" aria-atomic="true">{roundMessage}</p>
+            <p className={`round-message${game.hasWon ? ' round-message-won' : ''}`} role="status" aria-live="polite" aria-atomic="true">{game.roundMessage}</p>
           </section>
         </main>
 
