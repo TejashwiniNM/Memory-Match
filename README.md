@@ -4,7 +4,7 @@
 
 ### A small memory game for slower moments.
 
-A calm, responsive matching game: choose a difficulty, turn over two cards, and find every pair at your own pace.
+A calm, responsive matching game with three difficulty levels, live move and time tracking, and private personal bests—find every pair at your own pace.
 
 [![Play Little Match](https://img.shields.io/badge/Play_live-Little_Match-315142?style=for-the-badge)](https://memora-tau-jet.vercel.app)
 ![React 19](https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white)
@@ -134,8 +134,8 @@ Open [http://localhost:5173](http://localhost:5173) in your browser. Keep the de
 | `pnpm build` | Run unit tests, then create the optimized static site in `dist/`. |
 | `pnpm preview` | Serve the production build locally for a final check. |
 
-## Production
+## Production deployment
 
 **Play Little Match:** [https://memora-tau-jet.vercel.app](https://memora-tau-jet.vercel.app)
 
-The production site is hosted on Vercel. `pnpm build` runs the automated tests and generates the optimized static site in `dist/`; it does not publish the site by itself. The deployment pipeline must build this repository and serve that output. The page includes a canonical URL, social metadata, crawler rules, and a single-page sitemap.
+The production site is hosted by the Vercel project `memora`. Vercel installs dependencies with `pnpm install --frozen-lockfile`, runs `pnpm build`, and serves the generated `dist/` directory. A local build runs the unit tests and creates the optimized files, but it does not update the live site; the production URL changes only after a successful Vercel production deployment. This stable link is also used by the canonical, social-sharing, robots, and sitemap metadata.
