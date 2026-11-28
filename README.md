@@ -108,21 +108,33 @@ The app is written in JavaScript: React components use `.jsx`, game logic uses `
 
 ## Run locally
 
-**Requirements:** Node.js `20.19+` or `22.12+`, and pnpm `12.3.4` (the project’s pinned package-manager version).
+**Requirements:** Git, Node.js `20.19+` or `22.12+`, and Corepack (included with supported Node.js releases). Corepack reads the pinned pnpm `12.3.4` version from `package.json`.
 
 ```bash
 git clone https://github.com/TejashwiniNM/Memory-Match.git
 cd Memory-Match
 corepack enable
-pnpm install
-pnpm test
-pnpm exec playwright install chromium
-pnpm test:e2e
-pnpm build
+pnpm install --frozen-lockfile
+```
+
+### Start the game
+
+```bash
 pnpm dev
 ```
 
 Open [http://localhost:5173](http://localhost:5173) in your browser. Keep the development command running while you play locally.
+
+### Run the checks (optional)
+
+```bash
+pnpm test
+pnpm exec playwright install chromium
+pnpm test:e2e
+pnpm build
+```
+
+Playwright downloads Chromium once for browser tests. On Linux, if Chromium reports missing system libraries, install them with `pnpm exec playwright install --with-deps chromium`.
 
 ## Available scripts
 
