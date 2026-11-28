@@ -107,7 +107,7 @@ export default function App() {
               ))}
             </div>
 
-            <h3 className="scoreboard-heading">Personal bests <span>on this device</span></h3>
+            <h3 className="scoreboard-heading">Personal bests</h3>
             <ol className="personal-best-board" aria-label="Personal bests by difficulty">
               {DIFFICULTIES.map((difficulty) => {
                 const score = personalBests[difficulty.id]

@@ -294,14 +294,6 @@ button {
   font-weight: 700;
 }
 
-.scoreboard-heading span {
-  color: #77786f;
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-}
-
 .personal-best-board {
   margin: 5px 0 0;
   padding: 4px 12px;
