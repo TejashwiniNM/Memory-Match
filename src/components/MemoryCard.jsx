@@ -1,6 +1,6 @@
 import React from 'react'
 
-export default function MemoryCard({ card, position, isMatched, isRevealed, onReveal }) {
+export default function MemoryCard({ card, position, isMatched, isLocked, isRevealed, onReveal }) {
   const label = isMatched
     ? `Matched ${card.symbol.name}, card ${position}`
     : isRevealed
@@ -12,7 +12,7 @@ export default function MemoryCard({ card, position, isMatched, isRevealed, onRe
       className={`memory-card${isRevealed ? ' is-revealed' : ''}${isMatched ? ' is-matched' : ''}`}
       type="button"
       onClick={onReveal}
-      disabled={isMatched}
+      disabled={isMatched || isLocked}
       aria-label={label}
       aria-pressed={isRevealed}
     >

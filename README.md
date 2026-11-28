@@ -31,7 +31,7 @@ The game runs in the browser. Round state is kept in React while you play; it is
 - **Accessible controls:** cards are native buttons with descriptive names, visible keyboard focus, and live game messages.
 - **Reduced-motion support:** animations respect the device’s reduced-motion preference.
 - **No account required:** open the game and play immediately.
-- **Automated logic checks:** verify deck pair integrity and elapsed-time formatting with Node.js tests.
+- **Automated regression checks:** cover deck integrity, time formatting, move counting, pair matching, mismatch locking/recovery, timer lifecycle, winning, and restarting. GitHub Actions runs the test-and-build pipeline on every push and pull request.
 - **Search and sharing metadata:** descriptive page metadata, canonical URL, social preview, robots rules, and a sitemap.
 
 ## How to play
@@ -53,6 +53,7 @@ Each two-card attempt counts as one move. The symbols are identified by accessib
 | Styling | Plain CSS with responsive layouts and card-flip animations |
 | Development and build | Vite 7 |
 | Tests | Node.js built-in test runner |
+| Continuous integration | GitHub Actions |
 | Traffic measurement | Vercel Web Analytics |
 
 The app is written in JavaScript: React components use `.jsx`, game logic uses `.js`, and styling is plain CSS. It does **not** use Next.js, Tailwind CSS, or a component library.
@@ -61,6 +62,9 @@ The app is written in JavaScript: React components use `.jsx`, game logic uses `
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── quality.yml
 ├── public/
 │   ├── favicon.svg
 │   ├── og-little-match.png
@@ -121,4 +125,4 @@ Open [http://localhost:5173](http://localhost:5173) in your browser. Keep the de
 
 **Play Little Match:** [https://memora-tau-jet.vercel.app](https://memora-tau-jet.vercel.app)
 
-The production site is hosted on Vercel. `pnpm build` runs the automated tests and publishes the generated `dist/` directory. The page includes a canonical URL, social metadata, crawler rules, and a single-page sitemap.
+The production site is hosted on Vercel. `pnpm build` runs the automated tests and generates the optimized static site in `dist/`; it does not publish the site by itself. The deployment pipeline must build this repository and serve that output. The page includes a canonical URL, social metadata, crawler rules, and a single-page sitemap.

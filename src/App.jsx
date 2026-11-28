@@ -1,96 +1,39 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useReducer } from 'react'
 import MemoryCard from './components/MemoryCard.jsx'
-import { CARD_COUNT, createDeck, formatTime } from './game.js'
+import { CARD_COUNT, createDeck, createGameState, formatTime, gameReducer } from './game.js'
 
 export default function App() {
-  const [cards, setCards] = useState(createDeck)
-  const [openIds, setOpenIds] = useState([])
-  const [matchedIds, setMatchedIds] = useState([])
-  const [moves, setMoves] = useState(0)
-  const [seconds, setSeconds] = useState(0)
-  const [hasStarted, setHasStarted] = useState(false)
-  const [isLocked, setIsLocked] = useState(false)
-  const [hasWon, setHasWon] = useState(false)
-  const [roundMessage, setRoundMessage] = useState('Choose any two cards to begin.')
-  const mismatchTimer = useRef(null)
+  const [game, dispatch] = useReducer(gameReducer, undefined, createGameState)
 
   useEffect(() => {
-    if (!hasStarted || hasWon) return undefined
+    if (!game.hasStarted || game.hasWon) return undefined
 
     const timer = window.setInterval(() => {
-      setSeconds((elapsed) => elapsed + 1)
+      dispatch({ type: 'tick' })
     }, 1000)
 
     return () => window.clearInterval(timer)
-  }, [hasStarted, hasWon])
+  }, [game.hasStarted, game.hasWon])
 
-  useEffect(() => () => {
-    if (mismatchTimer.current !== null) {
-      window.clearTimeout(mismatchTimer.current)
-    }
-  }, [])
+  useEffect(() => {
+    if (!game.isLocked) return undefined
+
+    const timer = window.setTimeout(() => {
+      dispatch({ type: 'mismatch-expired' })
+    }, 780)
+
+    return () => window.clearTimeout(timer)
+  }, [game.isLocked])
 
   function startNewGame() {
-    if (mismatchTimer.current !== null) {
-      window.clearTimeout(mismatchTimer.current)
-      mismatchTimer.current = null
-    }
-
-    setCards(createDeck())
-    setOpenIds([])
-    setMatchedIds([])
-    setMoves(0)
-    setSeconds(0)
-    setHasStarted(false)
-    setIsLocked(false)
-    setHasWon(false)
-    setRoundMessage('A new board. Take your time.')
+    dispatch({ type: 'new-game', cards: createDeck() })
   }
 
   function revealCard(card) {
-    if (isLocked || hasWon || openIds.includes(card.id) || matchedIds.includes(card.id)) return
-
-    if (!hasStarted) setHasStarted(true)
-
-    if (openIds.length === 0) {
-      setOpenIds([card.id])
-      setRoundMessage('Now find its match.')
-      return
-    }
-
-    const firstId = openIds[0]
-    const firstCard = cards.find((candidate) => candidate.id === firstId)
-    const nextMatchedIds = [...matchedIds, firstId, card.id]
-    const nextMoves = moves + 1
-
-    setMoves(nextMoves)
-    setOpenIds([firstId, card.id])
-
-    if (firstCard?.symbol.key === card.symbol.key) {
-      setMatchedIds(nextMatchedIds)
-      setOpenIds([])
-
-      if (nextMatchedIds.length === CARD_COUNT) {
-        setHasWon(true)
-        setRoundMessage(`All eight pairs in ${nextMoves} ${nextMoves === 1 ? 'move' : 'moves'} — lovely work.`)
-      } else {
-        setRoundMessage(`${card.symbol.name} pair found. Nice one.`)
-      }
-
-      return
-    }
-
-    setIsLocked(true)
-    setRoundMessage('Not a pair this time. Have another look.')
-    mismatchTimer.current = window.setTimeout(() => {
-      setOpenIds([])
-      setIsLocked(false)
-      setRoundMessage('Choose any two cards to continue.')
-      mismatchTimer.current = null
-    }, 780)
+    dispatch({ type: 'reveal', cardId: card.id })
   }
 
-  const pairsFound = matchedIds.length / 2
+  const pairsFound = game.matchedIds.length / 2
   const progress = (pairsFound / (CARD_COUNT / 2)) * 100
 
   return (
@@ -132,11 +75,11 @@ export default function App() {
               </div>
               <div className="stat-item">
                 <span className="stat-label">MOVES</span>
-                <span className="stat-value">{String(moves).padStart(2, '0')}</span>
+                <span className="stat-value">{String(game.moves).padStart(2, '0')}</span>
               </div>
               <div className="stat-item stat-item-time">
                 <span className="stat-label">TIME</span>
-                <time className="stat-value" dateTime={`PT${seconds}S`} aria-label={`${formatTime(seconds)} elapsed`}>{formatTime(seconds)}</time>
+                <time className="stat-value" dateTime={`PT${game.seconds}S`} aria-label={`${formatTime(game.seconds)} elapsed`}>{formatTime(game.seconds)}</time>
               </div>
             </div>
 
@@ -145,9 +88,9 @@ export default function App() {
             </div>
 
             <div className="card-board" role="group" aria-label="Memory cards. Select a face-down card to reveal its symbol.">
-              {cards.map((card, index) => {
-                const isMatched = matchedIds.includes(card.id)
-                const isRevealed = isMatched || openIds.includes(card.id)
+              {game.cards.map((card, index) => {
+                const isMatched = game.matchedIds.includes(card.id)
+                const isRevealed = isMatched || game.openIds.includes(card.id)
 
                 return (
                   <MemoryCard
@@ -155,6 +98,7 @@ export default function App() {
                     card={card}
                     position={index + 1}
                     isMatched={isMatched}
+                    isLocked={game.isLocked}
                     isRevealed={isRevealed}
                     onReveal={() => revealCard(card)}
                   />
@@ -162,7 +106,7 @@ export default function App() {
               })}
             </div>
 
-            <p className={`round-message${hasWon ? ' round-message-won' : ''}`} role="status" aria-live="polite" aria-atomic="true">{roundMessage}</p>
+            <p className={`round-message${game.hasWon ? ' round-message-won' : ''}`} role="status" aria-live="polite" aria-atomic="true">{game.roundMessage}</p>
           </section>
         </main>
 

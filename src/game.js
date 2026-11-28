@@ -26,7 +26,94 @@ export function createDeck() {
 }
 
 export function formatTime(totalSeconds) {
-  const minutes = Math.floor(totalSeconds / 60)
-  const seconds = totalSeconds % 60
+  const elapsed = Number.isFinite(totalSeconds) ? Math.max(0, Math.floor(totalSeconds)) : 0
+  const minutes = Math.floor(elapsed / 60)
+  const seconds = elapsed % 60
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+}
+
+export function createGameState(cards = createDeck(), roundMessage = 'Choose any two cards to begin.') {
+  return {
+    cards,
+    openIds: [],
+    matchedIds: [],
+    moves: 0,
+    seconds: 0,
+    hasStarted: false,
+    isLocked: false,
+    hasWon: false,
+    roundMessage,
+  }
+}
+
+export function gameReducer(state, action) {
+  switch (action.type) {
+    case 'new-game':
+      return createGameState(action.cards, 'A new board. Take your time.')
+    case 'tick':
+      return state.hasStarted && !state.hasWon
+        ? { ...state, seconds: state.seconds + 1 }
+        : state
+    case 'mismatch-expired':
+      return state.isLocked
+        ? { ...state, openIds: [], isLocked: false, roundMessage: 'Choose any two cards to continue.' }
+        : state
+    case 'reveal':
+      return revealCard(state, action.cardId)
+    default:
+      return state
+  }
+}
+
+function revealCard(state, cardId) {
+  const card = state.cards.find((candidate) => candidate.id === cardId)
+
+  if (
+    !card ||
+    state.isLocked ||
+    state.hasWon ||
+    state.openIds.includes(cardId) ||
+    state.matchedIds.includes(cardId)
+  ) {
+    return state
+  }
+
+  if (state.openIds.length === 0) {
+    return {
+      ...state,
+      hasStarted: true,
+      openIds: [cardId],
+      roundMessage: 'Now find its match.',
+    }
+  }
+
+  const firstId = state.openIds[0]
+  const firstCard = state.cards.find((candidate) => candidate.id === firstId)
+  if (!firstCard) return state
+
+  const moves = state.moves + 1
+
+  if (firstCard.symbol.key === card.symbol.key) {
+    const matchedIds = [...state.matchedIds, firstId, cardId]
+    const hasWon = matchedIds.length === state.cards.length
+
+    return {
+      ...state,
+      moves,
+      matchedIds,
+      openIds: [],
+      hasWon,
+      roundMessage: hasWon
+        ? `All eight pairs in ${moves} ${moves === 1 ? 'move' : 'moves'} — lovely work.`
+        : `${card.symbol.name} pair found. Nice one.`,
+    }
+  }
+
+  return {
+    ...state,
+    moves,
+    openIds: [firstId, cardId],
+    isLocked: true,
+    roundMessage: 'Not a pair this time. Have another look.',
+  }
 }
