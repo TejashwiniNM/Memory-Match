@@ -111,7 +111,7 @@ The app is written in JavaScript: React components use `.jsx`, game logic uses `
 **Requirements:** Node.js `20.19+` or `22.12+`, and pnpm `12.3.4` (the project’s pinned package-manager version).
 
 ```bash
-git clone --branch v0/memory-match-quality https://github.com/TejashwiniNM/Memory-Match.git
+git clone https://github.com/TejashwiniNM/Memory-Match.git
 cd Memory-Match
 corepack enable
 pnpm install
